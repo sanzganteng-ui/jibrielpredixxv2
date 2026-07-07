@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIBRIELZPREDIX💫 – DEWA PREDIKTOR!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', monospace; }
+        body {
+            background: #0a0a1a;
+            color: #00ccff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        #bgCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            background: rgba(10, 10, 26, 0.85);
+            backdrop-filter: blur(10px);
+            border: 3px solid #00ccff;
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 0 60px #00ccff55, 0 0 120px #00ccff22;
+            z-index: 10;
+            position: relative;
+        }
+        h1 { text-align: center; text-shadow: 0 0 20px #00ccff; font-size: 28px; color: #00ccff; }
+        .banner {
+            background: linear-gradient(145deg, #1a1a2e, #0d0d1a);
+            border: 3px solid #00ccff;
+            border-radius: 16px;
+            padding: 15px 10px;
+            margin: 15px auto;
+            text-align: center;
+            box-shadow: 0 0 40px #00ccff44;
+        }
+        .banner h2 { font-size: 28px; font-weight: 900; color: #00ccff; text-shadow: 0 0 20px #00ccff; }
+        .sub { text-align: center; color: #66ddff; font-size: 14px; margin-bottom: 15px; }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #1a1a2e;
+            border: 2px solid #00ccff;
+            color: #fff;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        button {
+            background: #00ccff;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background: #33ddff; transform: scale(1.02); box-shadow: 0 0 30px #00ccff88; }
+        .result {
+            background: #0d0d1a;
+            padding: 20px;
+            border-left: 6px solid #00ccff;
+            border-radius: 12px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-size: 18px;
+            color: #66ddff;
+        }
+        .footer {
+            text-align: center;
+            color: #446688;
+            font-size: 13px;
+            margin-top: 20px;
+            border-top: 1px solid #1a2a3a;
+            padding-top: 15px;
+        }
+        .footer span { color: #00ccff; font-weight: bold; }
+        .flex-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .flex-row input { flex: 1; min-width: 120px; }
+
+        .particle-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            bottom: -30px;
+            font-size: 20px;
+            opacity: 0;
+            animation: particleUpDown 2s ease-in-out forwards;
+        }
+        @keyframes particleUpDown {
+            0% { bottom: -30px; opacity: 0; transform: scale(0.5); }
+            30% { opacity: 1; transform: scale(1.2); }
+            70% { bottom: 50%; opacity: 1; transform: scale(1.3); }
+            100% { bottom: -30px; opacity: 0; transform: scale(0.6); }
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 998;
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="overlay" id="overlay"></div>
+<div class="particle-container" id="particleContainer"></div>
+
+<div class="container">
+    <h1>DKK JIBRIELZ x 212💫</h1>
+    <div class="sub">🔮 PREDIKTOR + DUKUN SAWAHAN !! 🔮</div>
+    <div class="banner"><h3>🇬🇧 D K K   
+    J I B R I E L 🇬🇧</h3></div>
+
+    <div class="flex-row">
+        <input type="text" id="p1" placeholder="Player 1" value="tudia">
+        <input type="text" id="p2" placeholder="Player 2" value="parkur">
+    </div>
+    <input type="text" id="aturan" placeholder="Aturan (1sg/allhp/+1 allm/kayu)" value="">
+
+    <button onclick="prediksi()">🔥 PREDIKSI SEKARANG 🔥</button>
+
+    <div class="result" id="hasilPredik">💀 MASUKKAN NAMA & TEKAN PREDIKSI 💀</div>
+
+    <div class="footer">
+         ⚡  DKK JIBRIIEL x 212  | KING ROR | ORDAL | DOMIKADO | <span>DKK JIBRIEL 🇬🇧</span>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// 🚀 BACKGROUND TITIK PUTIH (RINGAN)
+// ============================================================
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let dots = [];
+const NUM_DOTS = 50;
+const CONNECT_DIST = 120;
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Dot {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.radius = 2 + Math.random() * 2;
+    }
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+    }
+}
+for (let i = 0; i < NUM_DOTS; i++) dots.push(new Dot());
+
+function drawLines() {
+    for (let i = 0; i < dots.length; i++) {
+        for (let j = i + 1; j < dots.length; j++) {
+            const dx = dots[i].x - dots[j].x;
+            const dy = dots[i].y - dots[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < CONNECT_DIST) {
+                const opacity = (1 - dist / CONNECT_DIST) * 0.4;
+                ctx.beginPath();
+                ctx.moveTo(dots[i].x, dots[i].y);
+                ctx.lineTo(dots[j].x, dots[j].y);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
+                ctx.shadowColor = '#ffffff';
+                ctx.shadowBlur = 4;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+    }
+}
+function animateBg() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    dots.forEach(d => { d.update(); d.draw(); });
+    drawLines();
+    requestAnimationFrame(animateBg);
+}
+animateBg();
+
+// ============================================================
+// 🚀 DATABASE + SEMUA DATA CHAT (SUDAH DITRANSFER!)
+// ============================================================
+
+// PLAYER DATABASE (semua player yang pernah lu sebut + update real)
+const playerDB = {
+    // UTAMA
+    "tudia": { skill: 92, streak: 3, winRate: 85 },
+    "parkur": { skill: 72, streak: 0, winRate: 50 },
+    "xoxo": { skill: 76, streak: 0, winRate: 58 },
+    "mewa high": { skill: 68, streak: 0, winRate: 48 },
+    "raja": { skill: 95, streak: 4, winRate: 90 },
+    "raja ghazy": { skill: 94, streak: 3, winRate: 88 },
+    "nopal": { skill: 78, streak: 0, winRate: 62 },
+    "kending nopal": { skill: 76, streak: 0, winRate: 58 },
+    "mikel ais": { skill: 88, streak: 2, winRate: 80 },
+    "ais": { skill: 88, streak: 2, winRate: 80 },
+    "moon qinzy": { skill: 72, streak: 0, winRate: 52 },
+    "moon fathir": { skill: 70, streak: 0, winRate: 50 },
+    "balzy": { skill: 88, streak: 2, winRate: 82 },
+    "balzy roo": { skill: 84, streak: 1, winRate: 73 },
+    "flux": { skill: 76, streak: 0, winRate: 60 },
+    "juju": { skill: 82, streak: 2, winRate: 78 },
+    "levan": { skill: 72, streak: 0, winRate: 52 },
+    "albi": { skill: 78, streak: 0, winRate: 62 },
+    "lenard": { skill: 85, streak: 3, winRate: 78 },
+    "reno albi": { skill: 82, streak: 0, winRate: 70 },
+    "vantzy": { skill: 78, streak: 1, winRate: 60 },
+    "vantzy jerry": { skill: 73, streak: 0, winRate: 52 },
+    "diky ryuji": { skill: 90, streak: 3, winRate: 88 },
+    "dikji": { skill: 89, streak: 3, winRate: 85 },
+    "char forza": { skill: 73, streak: 0, winRate: 52 },
+    "forza albi": { skill: 75, streak: 0, winRate: 55 },
+    "mikz": { skill: 81, streak: 1, winRate: 72 },
+    "rapp": { skill: 69, streak: 0, winRate: 48 },
+    "shafly": { skill: 71, streak: 0, winRate: 50 },
+    "fuzzy": { skill: 86, streak: 2, winRate: 78 },
+    "zora": { skill: 89, streak: 2, winRate: 84 },
+    "hanz": { skill: 78, streak: 0, winRate: 62 },
+    "18zack": { skill: 75, streak: 1, winRate: 55 },
+    "baim": { skill: 84, streak: 1, winRate: 76 },
+    "baimm": { skill: 83, streak: 1, winRate: 74 },
+    "ali": { skill: 66, streak: 0, winRate: 44 },
+    "kaye": { skill: 91, streak: 4, winRate: 89 },
+    "aenk": { skill: 87, streak: 2, winRate: 82 },
+    "habibcps": { skill: 85, streak: 1, winRate: 78 },
+    "chouza": { skill: 80, streak: 0, winRate: 70 },
+    "hilmy": { skill: 77, streak: 0, winRate: 62 },
+    "milky": { skill: 75, streak: 0, winRate: 58 },
+    "rasya jgl": { skill: 72, streak: 0, winRate: 55 },
+    "miku": { skill: 82, streak: 1, winRate: 74 },
+    "jibril": { skill: 70, streak: 0, winRate: 48 },
+    "aziq": { skill: 74, streak: 0, winRate: 56 },
+    "pan gpx": { skill: 76, streak: 0, winRate: 58 },
+    "dil senn": { skill: 78, streak: 1, winRate: 65 },
+    "marspc": { skill: 72, streak: 0, winRate: 54 },
+    "bepan": { skill: 80, streak: 1, winRate: 72 },
+    "moon jerry": { skill: 76, streak: 0, winRate: 60 },
+    "moon": { skill: 74, streak: 0, winRate: 58 },
+    "zamri": { skill: 65, streak: 0, winRate: 40 },
+    "zan": { skill: 68, streak: 0, winRate: 45 },
+    "mantzy": { skill: 70, streak: 0, winRate: 50 },
+    "jerry": { skill: 72, streak: 0, winRate: 52 },
+    "rafial": { skill: 78, streak: 0, winRate: 60 },
+    "hapid": { skill: 62, streak: 0, winRate: 38 },
+    "hapid naja": { skill: 58, streak: 0, winRate: 30 },
+    "alqt": { skill: 76, streak: 1, winRate: 60 },
+    "toto": { skill: 65, streak: 0, winRate: 40 },
+    "fathir rahmat": { skill: 80, streak: 1, winRate: 70 },
+    "malz jiel": { skill: 62, streak: 0, winRate: 38 },
+    "rahmat gombexz": { skill: 70, streak: 0, winRate: 50 },
+    "gombexz": { skill: 68, streak: 0, winRate: 45 },
+    "sen": { skill: 78, streak: 0, winRate: 60 },
+};
+
+// H2H REAL (semua hasil laga yang pernah lu kasih)
+const h2hDB = {
+    "tudia vs parkur": { winner: "tudia", count: 3 },
+    "tudia vs xoxo": { winner: "tudia", count: 2 },
+    "tudia vs mewa high": { winner: "tudia", count: 2 },
+    "raja vs nopal": { winner: "raja", count: 4 },
+    "raja ghazy vs kending nopal": { winner: "raja ghazy", count: 3 },
+    "mikel ais vs moon qinzy": { winner: "mikel ais", count: 2 },
+    "mikel ais vs moon fathir": { winner: "mikel ais", count: 2 },
+    "ais vs moon qinzy": { winner: "ais", count: 2 },
+    "ais vs moon fathir": { winner: "ais", count: 2 },
+    "balzy vs flux": { winner: "balzy", count: 2 },
+    "balzy roo vs dil senn": { winner: "dil senn", count: 2 },
+    "juju vs levan": { winner: "juju", count: 2 },
+    "lenard vs albi": { winner: "lenard", count: 2 },
+    "albi vs lenard": { winner: "lenard", count: 2 },
+    "reno albi vs moon fathir": { winner: "reno albi", count: 2 },
+    "diky ryuji vs char forza": { winner: "diky ryuji", count: 2 },
+    "diky ryuji vs vantzy jerry": { winner: "diky ryuji", count: 2 },
+    "mikz vs rapp": { winner: "mikz", count: 2 },
+    "shafly vs fuzzy": { winner: "fuzzy", count: 2 },
+    "zora vs balzy": { winner: "zora", count: 2 },
+    "hanz vs 18zack": { winner: "hanz", count: 2 },
+    "baim vs ali": { winner: "baim", count: 2 },
+    "kaye vs aenk": { winner: "kaye", count: 3 },
+    "dikji vs 18zack": { winner: "dikji", count: 2 },
+    "aziq vs pan gpx": { winner: "pan gpx", count: 2 },
+    "bepan vs marspc": { winner: "bepan", count: 2 },
+    "vantzy vs 18zack": { winner: "vantzy", count: 1 },
+    "ais vs hapid": { winner: "ais", count: 1 },
+    "diky ryuji vs rahmat gombexz": { winner: "diky ryuji", count: 1 },
+};
+
+// ATURAN
+const aturanDB = {
+    "1sg": { bonus: 5, desc: "1 shotgun" },
+    "1sg allm": { bonus: 8, desc: "1 shotgun all match" },
+    "1sg allpc": { bonus: 6, desc: "1 shotgun all PC" },
+    "allhp": { bonus: 3, desc: "main HP" },
+    "allpc": { bonus: 4, desc: "main PC" },
+    "+1 allm": { bonus: 10, desc: "bonus +1 poin setiap kalah" },
+    "kayu": { bonus: -3, desc: "pakai SG kayu (berat)" },
+};
+
+// SEMUA PLAYER YANG PERNAH LU SEBUT (buat logika tambahan)
+const semuaPlayer = Object.keys(playerDB);
+const playerSeringMenang = ["tudia", "raja", "kaye", "diky ryuji", "balzy", "zora", "mikel ais", "ais", "fuzzy", "juju", "lenard", "vantzy"];
+
+// ============================================================
+// 🔥 FUNGSI PREDIKSI (PAKAI SEMUA DATA CHAT)
+// ============================================================
+
+function showParticles() {
+    const container = document.getElementById('particleContainer');
+    const overlay = document.getElementById('overlay');
+    overlay.style.display = 'block';
+    const emojis = ['🚀', '🔥', '✨', '🌟', '💥', '⭐'];
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        p.style.left = (5 + Math.random() * 90) + '%';
+        p.style.fontSize = (16 + Math.random() * 14) + 'px';
+        p.style.animationDelay = (Math.random() * 1.2) + 's';
+        p.style.animationDuration = (1.6 + Math.random() * 1) + 's';
+        container.appendChild(p);
+    }
+    setTimeout(() => {
+        container.innerHTML = '';
+        overlay.style.display = 'none';
+    }, 2800);
+}
+
+function prediksi() {
+    let p1 = document.getElementById('p1').value.trim().toLowerCase();
+    let p2 = document.getElementById('p2').value.trim().toLowerCase();
+    let aturan = document.getElementById('aturan').value.trim().toLowerCase();
+
+    if (!p1 || !p2) {
+        document.getElementById('hasilPredik').textContent = '❌ ISIKAN KEDUA NAMA PLAYER, BOCIL!';
+        return;
+    }
+
+    showParticles();
+
+    let data1 = playerDB[p1] || { skill: 70, streak: 0, winRate: 50 };
+    let data2 = playerDB[p2] || { skill: 70, streak: 0, winRate: 50 };
+
+    // SKILL DASAR + STREAK + WINRATE
+    let skill1 = data1.skill + data1.streak * 2 + (data1.winRate >= 70 ? 5 : 0);
+    let skill2 = data2.skill + data2.streak * 2 + (data2.winRate >= 70 ? 5 : 0);
+
+    // BONUS "AURA DEWA" – dari data real
+    if (playerSeringMenang.includes(p1)) skill1 += 10;
+    if (playerSeringMenang.includes(p2)) skill2 += 10;
+
+    // BONUS "PLAYER PERNAH DISEBUT" – biar gak dianggap asing
+    if (semuaPlayer.includes(p1)) skill1 += 3;
+    if (semuaPlayer.includes(p2)) skill2 += 3;
+
+    // H2H
+    let h2hKey1 = p1 + ' vs ' + p2;
+    let h2hKey2 = p2 + ' vs ' + p1;
+    if (h2hDB[h2hKey1]) {
+        if (h2hDB[h2hKey1].winner === p1) skill1 += 10;
+        else skill2 += 10;
+    } else if (h2hDB[h2hKey2]) {
+        if (h2hDB[h2hKey2].winner === p2) skill2 += 10;
+        else skill1 += 10;
+    }
+
+    // ATURAN
+    let aturanDesc = 'netral';
+    for (let key in aturanDB) {
+        if (aturan.includes(key)) {
+            skill1 += aturanDB[key].bonus;
+            skill2 += aturanDB[key].bonus;
+            aturanDesc = aturanDB[key].desc;
+            break;
+        }
+    }
+
+    let pemenang = '';
+    let alasan = '';
+    if (skill1 > skill2) {
+        pemenang = p1.toUpperCase();
+        alasan = `Skill ${p1} lebih unggul (${skill1} vs ${skill2}) + track record solid.`;
+    } else if (skill2 > skill1) {
+        pemenang = p2.toUpperCase();
+        alasan = `Skill ${p2} lebih unggul (${skill2} vs ${skill1}) + track record solid.`;
+    } else {
+        pemenang = p1.toUpperCase();
+        alasan = `SKILL IMBANG! Tapi gua pilih ${p1} karena aura lebih ganas!`;
+    }
+
+    let output = `💥 PREDIKSI 1000% 💥\n`;
+    output += `🏆 PEMENANG: ${pemenang}\n`;
+    output += `📌 ALASAN: ${alasan}\n`;
+    if (aturan !== '') output += `📋 ATURAN: ${aturan} (${aturanDesc})\n`;
+    output += `⚠️ GUA TARUH NYAWA DEWA: KALAU SALAH, GUA MAKAN SENDAL JEPIT + KERAMIK + KEYBOARD!`;
+
+    setTimeout(() => {
+        document.getElementById('hasilPredik').textContent = output;
+    }, 700);
+}
+
+window.onload = prediksi;
+</script>
+</body>
+</html>
